@@ -678,8 +678,8 @@ function applyLang(){
 }
 function viaHTML(c){return c.dl?'<div class="via"><p class="lbl">'+tc("via")+'</p><div class="rl">'+c.dl.map(function(a){return '<a class="rb" href="'+a.u+'" target="_blank" rel="noopener"><b>'+a.n+'</b></a>'}).join("")+'</div><small class="mut">'+tc("viaNote")+'</small></div>':""}
 /* order form: phone, delivery address */
-function ready(){return !severBlocked()&&kpOk()&&cPhone.replace(/\D/g,"").length>=10&&(mode==="pickup"||cAddr.trim().length>3)}
-function needTxt(){return ready()?"":severBlocked()?SEVERNEED[L]:!kpOk()?KP.need[L]:(cPhone.replace(/\D/g,"").length<10?tc("need"):tc("needA"))}
+function ready(){return kpOk()&&cPhone.replace(/\D/g,"").length>=10&&(mode==="pickup"||cAddr.trim().length>3)}
+function needTxt(){return ready()?"":!kpOk()?KP.need[L]:(cPhone.replace(/\D/g,"").length<10?tc("need"):tc("needA"))}
 function msg(c,b){
   var del=mode==="delivery";
   var o=["Здравствуйте! Хочу сделать заказ.","Способ получения: "+(del?"доставка":"самовывоз"),"Город: "+c.name.ru+(b.n?", филиал: "+b.n.ru:""),""],sum=0;
@@ -693,11 +693,12 @@ function renderSheet(){
   var c=curCity(),body=$("sbody");
   if(!c){closeSheet();return}
   if(selB>=c.b.length)selB=0;
+  if(!branchOk(c.b[selB]))selB=Math.max(0,c.b.findIndex(branchOk));
   var x0='<button class="x" type="button" data-close aria-label="'+tc("close")+'">×</button><h2>'+tc("cart")+'</h2>';
   if(!CART.length){body.innerHTML=x0+'<p>'+tc("empty")+'</p>';return}
   var del=mode==="delivery";
   var rows=CART.map(function(x,ix){var e=lk(x);return '<div class="ci"><div class="n"><b>'+nm(x.n)+'</b><small>'+[isFine(x.cat)?cn(x.cat):"",x.v?vtxt(x.v):"",fmt(e[3])+'&nbsp;₸'].filter(Boolean).join(" · ")+'</small></div><div class="qty"><button type="button" data-q="-1" data-ix="'+ix+'" aria-label="−">−</button><b>'+x.q+'</b><button type="button" data-q="1" data-ix="'+ix+'" aria-label="+">+</button></div></div>'}).join("");
-  var br=c.b.length>1?'<p class="lbl">'+tc(del?"branch2":"branch")+'</p>'+c.b.map(function(b,ix){return '<label class="opt"><input type="radio" name="br" value="'+ix+'"'+(ix===selB?" checked":"")+'>'+(b.n?pk(b.n):"")+(b.a?' · '+pk(b.a):"")+'</label>'}).join(""):"";
+  var br=c.b.length>1?'<p class="lbl">'+tc(del?"branch2":"branch")+'</p>'+c.b.map(function(b,ix){return !branchOk(b)?"":'<label class="opt"><input type="radio" name="br" value="'+ix+'"'+(ix===selB?" checked":"")+'>'+(b.n?pk(b.n):"")+(b.a?' · '+pk(b.a):"")+'</label>'}).join(""):"";
   body.innerHTML=x0+rows+
     '<div class="modes"><label class="opt"><input type="radio" name="mode" value="pickup"'+(del?"":" checked")+'>'+tc("pickup")+'</label><label class="opt"><input type="radio" name="mode" value="delivery"'+(del?" checked":"")+'>'+tc("deliv")+'</label>'+(del?'<small class="mut">'+tc("dlnote")+'</small>':"")+'</div>'+br+
     '<div class="modes"><p class="lbl">'+KP.title[L]+'</p><small class="mut">'+KP.hint[L]+'</small><input class="fld" id="cpay" type="tel" inputmode="tel" placeholder="'+KP.ph[L]+'" value="'+esc(payPhone)+'"><small class="mut">'+KP.cancel[L]+'</small></div>'+'<input class="fld" id="cn" placeholder="'+tc("nm")+'" value="'+esc(cName)+'" autocomplete="name">'+
@@ -716,7 +717,7 @@ document.addEventListener("input",function(e){if(e.target.id==="cpay"){payPhone=
 document.addEventListener("change",function(e){if(e.target.name==="mode"){mode=e.target.value;renderSheet()}});
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest("#sendlnk");
-  if(a&&a.classList.contains("off")){e.preventDefault();if(severBlocked()){$("need").scrollIntoView({block:"center"});return}var f=!kpOk()?$("cpay"):cPhone.replace(/\D/g,"").length<10?$("cp"):$("ca");if(f){f.classList.add("bad");f.focus()}}
+  if(a&&a.classList.contains("off")){e.preventDefault();var f=!kpOk()?$("cpay"):cPhone.replace(/\D/g,"").length<10?$("cp"):$("ca");if(f){f.classList.add("bad");f.focus()}}
 });
 
 /* === Menu update 2026-12-20: sushi prices, pizza combos, snacks; burgers, wraps, combos, drinks and sushi only in Zhetysai & Shardara; no wings at Sever === */
@@ -732,10 +733,8 @@ var WIDE={"Бургер комбо":1,"Лаваш комбо":1,"Лаваш":1};
 (function(){var st=document.createElement("style");st.textContent=".card.wd{flex-direction:column}.card.wd .pw{width:100%}.card.wd .ph{width:100%;height:auto;aspect-ratio:2/1}";document.head.appendChild(st)})();
 /* Sever branch sells no burgers or wings */
 var NOSEVERCATS={"Бургеры":1,"Бургер комбо":1,"Крылышки":1};
-function severBlocked(){var c=curCity();if(!c)return false;var b=c.b[selB]||c.b[0];return !!(b.n&&b.n.ru==="Север")&&CART.some(function(x){return NOSEVERCATS[x.cat]})}
-var SEVERNEED={ru:"В филиале Север нет бургеров и крылышек. Выберите другой филиал или уберите их из корзины.",kk:"Север филиалында бургер мен қанатша жоқ. Басқа филиалды таңдаңыз немесе оларды себеттен алып тастаңыз.",en:"The Sever branch has no burgers or wings. Choose another branch or remove them from the cart."};
-var NOSEVER={ru:"Нет в филиале Север",kk:"Север филиалында жоқ",en:"Not available at the Sever branch"};
-var _show=show;show=function(cat){_show(cat);if(WIDE[cat])Array.prototype.forEach.call(list.querySelectorAll(".card"),function(c){c.classList.add("wd")});if((cat==="Крылышки"||cat==="Бургеры")&&location.hash.slice(1)==="shymkent"){var li=document.createElement("li");li.className="card";li.style.cssText="padding:12px 16px;font-weight:600";li.textContent=NOSEVER[L]||NOSEVER.ru;list.insertBefore(li,list.firstChild)}};
+function branchOk(b){return !(b.n&&b.n.ru==="Север"&&CART.some(function(x){return NOSEVERCATS[x.cat]}))}
+var _show=show;show=function(cat){_show(cat);if(WIDE[cat])Array.prototype.forEach.call(list.querySelectorAll(".card"),function(c){c.classList.add("wd")});};
 window.addEventListener("hashchange",function(){route()});
 applyLang();
 </script>
