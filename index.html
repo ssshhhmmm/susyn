@@ -617,7 +617,13 @@ Object.assign(CATN,{"Суши":{kk:"Суши",en:"Sushi"}});
 Object.assign(NAMES.en,{"Темпура с лососем":"Salmon tempura","Лас Вегас":"Las Vegas","Филадельфия запеченный":"Baked Philadelphia","Филадельфия":"Philadelphia","Цезарь запеченный":"Baked Caesar","Дуэт":"Duet","Запеченный с креветками":"Baked shrimp roll","Унаги-Маки":"Unagi maki","Цезарь темпура":"Caesar tempura"});
 var FINELOGO="img/14e764e03668.w.webp";
 var BRANDS={susyn:["Кофе","Чай","Milkshake","Smoothie","Milk tea","Matcha","Yogurt","Fruit tea","Lemonade"],fine:["Пицца","Fine пицца","Сладкая пицца","Бургеры","Фри и соусы","Крылышки","Комбо","Суши"]};
-var curBrand="susyn",mode="pickup",cPhone="",cAddr="";var pay="cash",payPhone="";
+var curBrand="susyn",mode="pickup",cPhone="",cAddr="";var payPhone="";
+var KP={title:{ru:"Оплата: удалённый счёт Kaspi",kk:"Төлем: Kaspi қашықтан төлем",en:"Payment: Kaspi remote invoice"},
+hint:{ru:"Напишите номер, на котором у вас Kaspi. Наш сотрудник отправит на него счёт, оплатите его в приложении Kaspi.kz.",kk:"Kaspi тіркелген нөміріңізді жазыңыз. Қызметкеріміз сол нөмірге шот жібереді, оны Kaspi.kz қосымшасында төлеңіз.",en:"Enter the phone number you use for Kaspi. Our staff will send an invoice to it; pay it in the Kaspi.kz app."},
+ph:{ru:"Ваш номер Kaspi для удалённой оплаты",kk:"Қашықтан төлемге арналған Kaspi нөміріңіз",en:"Your Kaspi number for remote payment"},
+need:{ru:"Укажите номер Kaspi",kk:"Kaspi нөмірін жазыңыз",en:"Enter your Kaspi number"},
+cancel:{ru:"Отменить заказ можно, написав нам в WhatsApp.",kk:"Тапсырыстан бас тарту үшін WhatsApp-қа жазыңыз.",en:"To cancel an order, message us on WhatsApp."}};
+function kpOk(){return payPhone.replace(/\D/g,"").length>=10}
 Object.assign(CATN,{"Пицца":{kk:"Пицца",en:"Pizza"},"Fine пицца":{kk:"Fine пицца",en:"Fine pizza"},"Сладкая пицца":{kk:"Тәтті пицца",en:"Sweet pizza"},"Бургеры":{kk:"Бургерлер",en:"Burgers"},"Фри и соусы":{kk:"Фри және тұздықтар",en:"Fries & sauces"},"Крылышки":{kk:"Қанаттар",en:"Wings"},"Комбо":{kk:"Комбо",en:"Combo"}});
 Object.assign(NAMES.en,{"Сырный цыпленок":"Cheesy chicken","Мясо и лук":"Meat and onion","Мексиканский":"Mexican","Вау Пицца":"Wow pizza","Вау пицца":"Wow pizza","Гавайская":"Hawaiian","Болоньезе":"Bolognese","Сырная":"Cheese","4 Сезона":"4 Seasons","Курица с грибами":"Chicken & mushrooms","Фиеста":"Fiesta","Гурме":"Gourmet","Орео":"Oreo","Банан и фисташка":"Banana & pistachio","Гамбургер":"Hamburger","Чизбургер":"Cheeseburger","Куриный":"Chicken","Двойной бургер":"Double burger","Фри":"Fries","Крылышки":"Wings","Комбо, как надо":"Combo, done right"});
 var TC2={
@@ -672,15 +678,15 @@ function applyLang(){
 }
 function viaHTML(c){return c.dl?'<div class="via"><p class="lbl">'+tc("via")+'</p><div class="rl">'+c.dl.map(function(a){return '<a class="rb" href="'+a.u+'" target="_blank" rel="noopener"><b>'+a.n+'</b></a>'}).join("")+'</div><small class="mut">'+tc("viaNote")+'</small></div>':""}
 /* order form: phone, delivery address */
-function ready(){return cPhone.replace(/\D/g,"").length>=10&&(mode==="pickup"||cAddr.trim().length>3)}
-function needTxt(){return ready()?"":(cPhone.replace(/\D/g,"").length<10?tc("need"):tc("needA"))}
+function ready(){return kpOk()&&cPhone.replace(/\D/g,"").length>=10&&(mode==="pickup"||cAddr.trim().length>3)}
+function needTxt(){return ready()?"":!kpOk()?KP.need[L]:(cPhone.replace(/\D/g,"").length<10?tc("need"):tc("needA"))}
 function msg(c,b){
   var del=mode==="delivery";
   var o=["Здравствуйте! Хочу сделать заказ.","Способ получения: "+(del?"доставка":"самовывоз"),"Город: "+c.name.ru+(b.n?", филиал: "+b.n.ru:""),""],sum=0;
   CART.forEach(function(x,ix){var e=lk(x);if(!e)return;var s=e[3]*x.q;sum+=s;o.push((ix+1)+". "+(isFine(x.cat)?x.cat+": ":"")+x.n+(x.v?", "+vr(x.v):"")+" × "+x.q+" = "+sp(s)+" ₸")});
   o.push("","Итого: "+sp(sum)+" ₸","");
   if(cName)o.push("Имя: "+cName);
-  o.push("Телефон: "+cPhone);o.push("Оплата: "+(pay==="cash"?"наличными":"перевод на номер "+payPhone));if(del)o.push("Адрес доставки: "+cAddr);if(cNote)o.push("Комментарий: "+cNote);
+  o.push("Телефон: "+cPhone);o.push("Оплата: удалённый счёт Kaspi на номер "+payPhone);if(del)o.push("Адрес доставки: "+cAddr);if(cNote)o.push("Комментарий: "+cNote);
   return o.join("\n");
 }
 function renderSheet(){
@@ -694,7 +700,7 @@ function renderSheet(){
   var br=c.b.length>1?'<p class="lbl">'+tc(del?"branch2":"branch")+'</p>'+c.b.map(function(b,ix){return '<label class="opt"><input type="radio" name="br" value="'+ix+'"'+(ix===selB?" checked":"")+'>'+(b.n?pk(b.n):"")+(b.a?' · '+pk(b.a):"")+'</label>'}).join(""):"";
   body.innerHTML=x0+rows+
     '<div class="modes"><label class="opt"><input type="radio" name="mode" value="pickup"'+(del?"":" checked")+'>'+tc("pickup")+'</label><label class="opt"><input type="radio" name="mode" value="delivery"'+(del?" checked":"")+'>'+tc("deliv")+'</label>'+(del?'<small class="mut">'+tc("dlnote")+'</small>':"")+'</div>'+br+
-    '<div class="modes"><p class="lbl">Способ оплаты</p><label class="opt"><input type="radio" name="pay" value="cash"'+(pay==="cash"?" checked":"")+'>Наличными при получении</label><label class="opt"><input type="radio" name="pay" value="transfer"'+(pay==="transfer"?" checked":"")+'>Перевод (Kaspi) по номеру</label>'+(pay==="transfer"?'<input class="fld" id="cpay" type="tel" inputmode="tel" placeholder="Ваше имя и номер для перевода" value="'+esc(payPhone)+'">':"")+'<small class="mut">Отменить заказ можно, написав нам в WhatsApp.</small></div>'+'<input class="fld" id="cn" placeholder="'+tc("nm")+'" value="'+esc(cName)+'" autocomplete="name">'+
+    '<div class="modes"><p class="lbl">'+KP.title[L]+'</p><small class="mut">'+KP.hint[L]+'</small><input class="fld" id="cpay" type="tel" inputmode="tel" placeholder="'+KP.ph[L]+'" value="'+esc(payPhone)+'"><small class="mut">'+KP.cancel[L]+'</small></div>'+'<input class="fld" id="cn" placeholder="'+tc("nm")+'" value="'+esc(cName)+'" autocomplete="name">'+
     '<input class="fld" id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="'+tc("phone")+'" value="'+esc(cPhone)+'">'+
     (del?'<input class="fld" id="ca" autocomplete="street-address" placeholder="'+tc("addr")+'" value="'+esc(cAddr)+'">':"")+
     '<input class="fld" id="cm" placeholder="'+tc("note")+'" value="'+esc(cNote)+'">'+
@@ -706,12 +712,11 @@ document.addEventListener("input",function(e){
   var id=e.target.id;if(id==="cp")cPhone=e.target.value;else if(id==="ca")cAddr=e.target.value;else return;
   e.target.classList.remove("bad");refreshSend();
 });
-document.addEventListener("change",function(e){if(e.target.name==="pay"){pay=e.target.value;renderSheet();refreshSend()}});
-document.addEventListener("input",function(e){if(e.target.id==="cpay"){payPhone=e.target.value;refreshSend()}});
+document.addEventListener("input",function(e){if(e.target.id==="cpay"){payPhone=e.target.value;e.target.classList.remove("bad");refreshSend()}});
 document.addEventListener("change",function(e){if(e.target.name==="mode"){mode=e.target.value;renderSheet()}});
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest("#sendlnk");
-  if(a&&a.classList.contains("off")){e.preventDefault();var f=cPhone.replace(/\D/g,"").length<10?$("cp"):$("ca");if(f){f.classList.add("bad");f.focus()}}
+  if(a&&a.classList.contains("off")){e.preventDefault();var f=!kpOk()?$("cpay"):cPhone.replace(/\D/g,"").length<10?$("cp"):$("ca");if(f){f.classList.add("bad");f.focus()}}
 });
 
 /* === Menu update 2026-12-20: sushi prices, pizza combos, snacks; burgers, wraps, combos, drinks and sushi only in Zhetysai & Shardara; no wings at Sever === */
