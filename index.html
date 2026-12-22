@@ -733,9 +733,9 @@ var WIDE={"Бургер комбо":1,"Лаваш комбо":1,"Лаваш":1};
 (function(){var st=document.createElement("style");st.textContent=".card.wd{flex-direction:column}.card.wd .pw{width:100%}.card.wd .ph{width:100%;height:auto;aspect-ratio:2/1}";document.head.appendChild(st)})();
 /* Sever branch sells no burgers or wings */
 var NOSEVERCATS={"Бургеры":1,"Бургер комбо":1,"Крылышки":1};
-var SEVERNOTE={ru:"В филиале Север нет бургеров и крылышек.",kk:"Север филиалында бургер мен қанатша жоқ.",en:"The Sever branch has no burgers or wings."};
+var SEVERNOTE={ru:"В филиале Север бургеры и крылышки не продаются.",kk:"Север филиалында бургер мен қанатша сатылмайды.",en:"Burgers and wings are not sold at the Sever branch."};
 function branchOk(b){return !(b.n&&b.n.ru==="Север"&&CART.some(function(x){return NOSEVERCATS[x.cat]}))}
-var _show=show;show=function(cat){_show(cat);if(WIDE[cat])Array.prototype.forEach.call(list.querySelectorAll(".card"),function(c){c.classList.add("wd")});};
+var _show=show;show=function(cat){_show(cat);if(WIDE[cat])Array.prototype.forEach.call(list.querySelectorAll(".card"),function(c){c.classList.add("wd")});;if((cat==="Бургеры"||cat==="Крылышки")&&location.hash.slice(1)==="shymkent"){var li=document.createElement("li");li.className="card";li.style.cssText="padding:14px 16px;font-weight:700;background:#fff3cd;color:#5c4400;border:2px solid #f0b400";li.textContent="⚠️ "+SEVERNOTE[L];list.insertBefore(li,list.firstChild)}};
 window.addEventListener("hashchange",function(){route()});
 applyLang();
 </script>
